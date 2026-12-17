@@ -1,0 +1,660 @@
+/* required styles */
+
+.gmaster-pane,
+.gmaster-tile,
+.gmaster-marker-icon,
+.gmaster-marker-shadow,
+.gmaster-tile-container,
+.gmaster-pane > svg,
+.gmaster-pane > canvas,
+.gmaster-zoom-box,
+.gmaster-image-layer,
+.gmaster-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.gmaster-container {
+	overflow: hidden;
+	}
+.gmaster-tile,
+.gmaster-marker-icon,
+.gmaster-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.gmaster-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.gmaster-safari .gmaster-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.gmaster-safari .gmaster-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.gmaster-marker-icon,
+.gmaster-marker-shadow {
+	display: block;
+	}
+/* .gmaster-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .gmaster-container img: map is broken in FF if you have max-width: 100% on tiles */
+.gmaster-container .gmaster-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.gmaster-container .gmaster-marker-pane img,
+.gmaster-container .gmaster-shadow-pane img,
+.gmaster-container .gmaster-tile-pane img,
+.gmaster-container img.gmaster-image-layer,
+.gmaster-container .gmaster-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.gmaster-container img.gmaster-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.gmaster-container.gmaster-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.gmaster-container.gmaster-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.gmaster-container.gmaster-touch-drag.gmaster-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.gmaster-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.gmaster-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.gmaster-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.gmaster-tile-loaded {
+	visibility: inherit;
+	}
+.gmaster-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+.gmaster-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.gmaster-pane         { z-index: 400; }
+
+.gmaster-tile-pane    { z-index: 200; }
+.gmaster-overlay-pane { z-index: 400; }
+.gmaster-shadow-pane  { z-index: 500; }
+.gmaster-marker-pane  { z-index: 600; }
+.gmaster-tooltip-pane   { z-index: 650; }
+.gmaster-popup-pane   { z-index: 700; }
+
+.gmaster-map-pane canvas { z-index: 100; }
+.gmaster-map-pane svg    { z-index: 200; }
+
+.gmaster-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.gmaster-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.gmaster-top,
+.gmaster-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.gmaster-top {
+	top: 0;
+	}
+.gmaster-right {
+	right: 0;
+	}
+.gmaster-bottom {
+	bottom: 0;
+	}
+.gmaster-left {
+	left: 0;
+	}
+.gmaster-control {
+	float: left;
+	clear: both;
+	}
+.gmaster-right .gmaster-control {
+	float: right;
+	}
+.gmaster-top .gmaster-control {
+	margin-top: 10px;
+	}
+.gmaster-bottom .gmaster-control {
+	margin-bottom: 10px;
+	}
+.gmaster-left .gmaster-control {
+	margin-left: 10px;
+	}
+.gmaster-right .gmaster-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.gmaster-fade-anim .gmaster-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.gmaster-fade-anim .gmaster-map-pane .gmaster-popup {
+	opacity: 1;
+	}
+.gmaster-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.gmaster-zoom-animated {
+	will-change: transform;
+}
+
+.gmaster-zoom-anim .gmaster-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.gmaster-zoom-anim .gmaster-tile,
+.gmaster-pan-anim .gmaster-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.gmaster-zoom-anim .gmaster-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.gmaster-interactive {
+	cursor: pointer;
+	}
+.gmaster-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.gmaster-crosshair,
+.gmaster-crosshair .gmaster-interactive {
+	cursor: crosshair;
+	}
+.gmaster-popup-pane,
+.gmaster-control {
+	cursor: auto;
+	}
+.gmaster-dragging .gmaster-grab,
+.gmaster-dragging .gmaster-grab .gmaster-interactive,
+.gmaster-dragging .gmaster-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.gmaster-marker-icon,
+.gmaster-marker-shadow,
+.gmaster-image-layer,
+.gmaster-pane > svg path,
+.gmaster-tile-container {
+	pointer-events: none;
+	}
+
+.gmaster-marker-icon.gmaster-interactive,
+.gmaster-image-layer.gmaster-interactive,
+.gmaster-pane > svg path.gmaster-interactive,
+svg.gmaster-image-layer.gmaster-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.gmaster-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.gmaster-container a {
+	color: #0078A8;
+	}
+.gmaster-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.gmaster-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.gmaster-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.gmaster-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.gmaster-bar a,
+.gmaster-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.gmaster-bar a:hover,
+.gmaster-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.gmaster-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.gmaster-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.gmaster-bar a.gmaster-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.gmaster-touch .gmaster-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.gmaster-touch .gmaster-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.gmaster-touch .gmaster-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.gmaster-control-zoom-in,
+.gmaster-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.gmaster-touch .gmaster-control-zoom-in, .gmaster-touch .gmaster-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.gmaster-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.gmaster-control-layers-toggle {
+	background-image: url(images/layers.png);
+	width: 36px;
+	height: 36px;
+	}
+.gmaster-retina .gmaster-control-layers-toggle {
+	background-image: url(images/layers-2x.png);
+	background-size: 26px 26px;
+	}
+.gmaster-touch .gmaster-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.gmaster-control-layers .gmaster-control-layers-list,
+.gmaster-control-layers-expanded .gmaster-control-layers-toggle {
+	display: none;
+	}
+.gmaster-control-layers-expanded .gmaster-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.gmaster-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.gmaster-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.gmaster-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.gmaster-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.gmaster-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.gmaster-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: url(images/marker-icon.png);
+	}
+
+
+/* attribution and scale controls */
+
+.gmaster-container .gmaster-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.gmaster-control-attribution,
+.gmaster-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.gmaster-control-attribution a {
+	text-decoration: none;
+	}
+.gmaster-control-attribution a:hover,
+.gmaster-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.gmaster-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.gmaster-left .gmaster-control-scale {
+	margin-left: 5px;
+	}
+.gmaster-bottom .gmaster-control-scale {
+	margin-bottom: 5px;
+	}
+.gmaster-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.gmaster-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.gmaster-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.gmaster-touch .gmaster-control-attribution,
+.gmaster-touch .gmaster-control-layers,
+.gmaster-touch .gmaster-bar {
+	box-shadow: none;
+	}
+.gmaster-touch .gmaster-control-layers,
+.gmaster-touch .gmaster-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.gmaster-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.gmaster-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.gmaster-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.gmaster-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.gmaster-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.gmaster-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.gmaster-popup-content-wrapper,
+.gmaster-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.gmaster-container a.gmaster-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.gmaster-container a.gmaster-popup-close-button:hover,
+.gmaster-container a.gmaster-popup-close-button:focus {
+	color: #585858;
+	}
+.gmaster-popup-scrolled {
+	overflow: auto;
+	}
+
+.gmaster-oldie .gmaster-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.gmaster-oldie .gmaster-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.gmaster-oldie .gmaster-control-zoom,
+.gmaster-oldie .gmaster-control-layers,
+.gmaster-oldie .gmaster-popup-content-wrapper,
+.gmaster-oldie .gmaster-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.gmaster-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.gmaster-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.gmaster-tooltip.gmaster-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.gmaster-tooltip-top:before,
+.gmaster-tooltip-bottom:before,
+.gmaster-tooltip-left:before,
+.gmaster-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.gmaster-tooltip-bottom {
+	margin-top: 6px;
+}
+.gmaster-tooltip-top {
+	margin-top: -6px;
+}
+.gmaster-tooltip-bottom:before,
+.gmaster-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.gmaster-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.gmaster-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.gmaster-tooltip-left {
+	margin-left: -6px;
+}
+.gmaster-tooltip-right {
+	margin-left: 6px;
+}
+.gmaster-tooltip-left:before,
+.gmaster-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.gmaster-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.gmaster-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.gmaster-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}

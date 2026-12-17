@@ -1,0 +1,77 @@
+body { margin: 0; }
+
+#map {
+  position: fixed;
+  inset: 0;
+  background: #e2edf2;
+  font-family: system-ui, sans-serif;
+}
+
+.station {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.station::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #1159c2;
+  box-shadow: 0 1px 4px #0e315999;
+}
+
+.station:is(:hover, :focus-visible, .selected)::before {
+  background: #c74016;
+  transform: scale(1.3);
+}
+
+.city-popup {
+  width: min(300px, 100vw - 76px);
+  font: 13px/1.5 Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.city-popup h3 {
+  color: #f44;
+  margin: 0 0 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #eee;
+}
+
+.city-popup table { width: 100%; border-collapse: collapse; }
+.city-popup th, .city-popup td { padding: 5px 0; vertical-align: top; }
+.city-popup th { text-align: left; color: #c93737; }
+.city-popup td { text-align: right; padding-left: 12px; color: #333; }
+.city-popup tr + tr { border-top: 1px solid #f1f1f1; }
+
+.city-popup footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 5px;
+  padding-top: 10px;
+  border-top: 1px solid #ddd;
+  color: #555;
+  line-height: 1.35;
+}
+
+.city-popup strong {
+  margin-left: auto;
+  white-space: nowrap;
+  color: #c93737;
+  font-size: 16px;
+}
+
+#error {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  padding: 12px;
+  border-radius: 8px;
+  font: 14px system-ui, sans-serif;
+}
